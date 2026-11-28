@@ -32,6 +32,7 @@ const avatar=(name,photo,size)=>cloudOk(photo)
 const FACULTIES=["Engineering","Science and Technology","Business and Management","Law","Foundation / Higher Education Certificate","Other"];
 ["suFaculty","pfFaculty"].forEach(id=>{const s=$(id);if(s)s.innerHTML='<option value="">Faculty (optional)</option>'+FACULTIES.map(f=>`<option>${f}</option>`).join("")});
 let myProfile={},pendingPhoto="",unsubProfile=null,unsubMembers=null,allProfiles=[],signingUp=false;
+let groups=[],unsubGroups=null;
 let user=null,posts=[],unsubChat=null,panelTab="emoji";
 const unsubs={};
 const EMOJI="😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 🥰 😘 😎 🤩 🥳 🤔 😮 😢 😭 😡 🙏 👍 👎 👏 🙌 💪 🔥 ❤️ 💯 🎉 🎓 📚 💡 🚀 ✅ ⭐ 🇺🇬 🇨🇩 🌍 🤝 😴 🤗 😜 🙈 🎶 ⚽ ☕ 🍕".split(" ");
@@ -129,7 +130,7 @@ function paintAuth(){
   if($("chatGate"))$("chatGate").hidden=!!user;
   if($("memGate"))$("memGate").hidden=!!user;
   if($("memBox"))$("memBox").hidden=!user;
-  if(user){startChat();startProfile();startMembers()}else{stopChat();stopProfile();stopMembers()}
+  if(user){startChat();startProfile();startMembers();startGroups()}else{stopChat();stopProfile();stopMembers();stopGroups()}
   drawFeed();
 }
 // My own profile (created automatically for members who joined before profiles existed)
@@ -159,6 +160,47 @@ function drawMembers(){
   $("memList").innerHTML=rows.length?rows.map(p=>`<div class="mcard">${avatar(p.name,p.photo,"xl")}<b>${esc(p.name||"Member")}</b>${p.faculty?`<span class="tag">${esc(p.faculty)}</span>`:""}${p.bio?`<p>${esc(p.bio)}</p>`:""}${user&&p.id===user.uid?"<small>This is you</small>":""}</div>`).join(""):"<p>No members found.</p>";
 }
 if($("memSearch"))$("memSearch").addEventListener("input",drawMembers);
+
+// Study groups (members only): create, join, leave, delete
+function startGroups(){
+  if(unsubGroups||!$("grpList"))return;
+  unsubGroups=onSnapshot(query(collection(db,"connect_groups"),orderBy("ts","desc"),limit(50)),snap=>{
+    groups=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}));drawGroups()},
+    ()=>{$("grpList").innerHTML="<p>Could not load study groups right now.</p>"});
+}
+function stopGroups(){if(unsubGroups){unsubGroups();unsubGroups=null}groups=[];drawGroups()}
+function drawGroups(){
+  const box=$("grpList");if(!box)return;
+  if(!user){box.innerHTML="<p>Log in to see and join study groups.</p>";return}
+  if(!groups.length){box.innerHTML="<p>No study groups yet. Start the first one!</p>";return}
+  box.innerHTML=groups.map(g=>{
+    const n=(g.joinedBy||[]).length,joined=(g.joinedBy||[]).includes(user.uid),mine=g.uid===user.uid;
+    return `<div class="card top" data-gid="${esc(g.id)}"><span class="tag">${esc(g.faculty)}</span><h3>${esc(g.title)}</h3>${g.body?`<p>${esc(g.body)}</p>`:""}
+<p style="display:flex;align-items:center;gap:8px">${avatar(g.name,g.photo,"sm")}<b>${esc(g.name)}</b></p>${g.contact?`<p>📞 ${esc(g.contact)}</p>`:""}
+<p><b>${n}</b> ${n===1?"member":"members"}</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn ${joined?"ghost":"alt"} sm gjoin">${joined?"Leave group":"Join group"}</button>${mine?'<button type="button" class="btn ghost sm gdel">Delete</button>':""}</div></div>`}).join("");
+}
+if($("grpList")){
+  drawGroups();
+  $("grpList").addEventListener("click",async e=>{
+    const c=e.target.closest("[data-gid]");if(!c||!user)return;const id=c.dataset.gid;
+    if(e.target.closest(".gjoin")){
+      const g=groups.find(x=>x.id===id),joined=(g.joinedBy||[]).includes(user.uid);
+      try{await updateDoc(doc(db,"connect_groups",id),{joinedBy:joined?arrayRemove(user.uid):arrayUnion(user.uid)})}catch{}
+    }else if(e.target.closest(".gdel")){
+      if(confirm("Delete this study group?"))deleteDoc(doc(db,"connect_groups",id)).catch(()=>{});
+    }});
+}
+if($("grpForm")){
+  $("grpForm").addEventListener("submit",async e=>{
+    e.preventDefault();if(!user)return needJoin();
+    const btn=e.target.querySelector("button[type=submit]");btn.disabled=true;
+    try{
+      await addDoc(collection(db,"connect_groups"),{uid:user.uid,name:myName(),photo:photoOf(user),faculty:$("gFaculty").value,title:$("gTitle").value.trim().slice(0,100),body:$("gBody").value.trim().slice(0,300),contact:$("gContact").value.trim().slice(0,120),joinedBy:[user.uid],ts:serverTimestamp()});
+      e.target.reset();say("grpMsg","Study group created!");
+    }catch(err){say("grpMsg","Could not create the group. Please try again.")}
+    btn.disabled=false});
+}
 
 // Community chat
 function msgHTML(m){

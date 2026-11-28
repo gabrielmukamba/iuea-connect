@@ -39,10 +39,13 @@
 <button class="btn" type="submit">Post</button><p class="status" id="postMsg" hidden></p></form>
 <div id="feedList" style="margin-top:24px"></div></div></section>
 
-<section><div class="wrap"><h2>Start a study group</h2>
-<form class="card" id="groupForm"><select name="faculty"><option>Engineering</option><option>Science and Technology</option><option>Business and Management</option><option>Law</option><option>Other</option></select><input name="title" placeholder="Group name or course" required maxlength="100">
-<textarea name="body" rows="2" placeholder="When and where will you meet?" maxlength="300"></textarea><input type="email" name="contact" placeholder="Contact email" required>
-<button class="btn" type="submit">Create group</button></form><h2 style="margin-top:30px">Study groups</h2><div class="grid" id="groupList"></div></div></section>
+<section id="groups"><div class="wrap"><h2>Study groups</h2><p>Start a study group for your course, or join one. Study groups are visible to signed-in members.</p>
+<form class="card" id="grpForm"><select id="gFaculty"><option>Engineering</option><option>Science and Technology</option><option>Business and Management</option><option>Law</option><option>Other</option></select>
+<input id="gTitle" placeholder="Group name or course" required maxlength="100">
+<textarea id="gBody" rows="2" maxlength="300" placeholder="When and where will you meet?"></textarea>
+<input id="gContact" maxlength="120" placeholder="How to reach you: WhatsApp, phone or email (shown to members only)">
+<button class="btn" type="submit">Create study group</button><p class="status" id="grpMsg" hidden></p></form>
+<h2 style="margin-top:30px">Active study groups</h2><div class="grid" id="grpList"></div></div></section>
 
 <section id="chat"><div class="wrap"><h2>Community chat</h2><p>One live room for every IUEA student. Log in, say hello and share photos, videos, documents, stickers or your location.</p>
 <div class="chat"><div class="chat-head"><div>IUEA Community</div><span>Live</span></div>

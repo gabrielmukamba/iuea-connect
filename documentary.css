@@ -1,0 +1,26 @@
+.kicker{color:var(--gold);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.85rem;margin-bottom:6px}
+.videobox{position:relative;aspect-ratio:16/9;background:var(--card);border:2px solid var(--gold);border-radius:18px;overflow:hidden;display:grid;place-items:center;text-align:center;padding:22px;color:var(--mute)}
+.videobox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.videobox video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.videobox b{display:block;color:#fff;font-size:1.3rem;margin-bottom:6px}
+.doc-sec .wrap{max-width:920px}
+.doc-sec p{max-width:75ch}
+.num{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--gold);color:#2a0b12;font-weight:800;margin-bottom:10px}
+.doc-list{margin:10px 0 10px 22px;color:var(--mute)}
+.doc-list li{margin-bottom:8px}
+.stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:14px}
+.stack div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stack b{color:var(--gold);display:block;margin-bottom:4px}
+.stack p{margin:0;font-size:.95rem}
+.how{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2px 18px;margin-bottom:12px}
+.how summary{cursor:pointer;font-weight:700;color:#fff;padding:14px 0;min-height:44px}
+.how[open] summary{color:var(--gold)}
+.how ol{margin:0 0 14px 20px;color:var(--mute)}
+.how li{margin-bottom:8px}
+.watchbar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(135deg,#6e1220,#2a0b12);border:2px solid var(--gold);border-radius:20px;padding:20px 24px;text-decoration:none;color:#fff;transition:transform .2s}
+.watchbar:hover{transform:translateY(-3px)}
+.watchbar .play{width:58px;height:58px;border-radius:50%;background:var(--gold);color:#2a0b12;display:grid;place-items:center;font-size:1.4rem;flex-shrink:0}
+.watchbar .txt{flex:1;min-width:220px}
+.watchbar b{display:block;font-size:1.2rem}
+.watchbar .d{color:var(--mute)}
+.watchbar .go{color:var(--gold);font-weight:800}
