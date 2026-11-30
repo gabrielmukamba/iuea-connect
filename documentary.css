@@ -1,4 +1,5 @@
 .kicker{color:var(--gold);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.85rem;margin-bottom:6px}
+.heroby{color:var(--mute);font-size:1rem;margin-top:14px;max-width:70ch}
 .videobox{position:relative;aspect-ratio:16/9;background:var(--card);border:2px solid var(--gold);border-radius:18px;overflow:hidden;display:grid;place-items:center;text-align:center;padding:22px;color:var(--mute)}
 .videobox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .videobox video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
@@ -6,17 +7,24 @@
 .doc-sec .wrap{max-width:920px}
 .doc-sec p{max-width:75ch}
 .num{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--gold);color:#2a0b12;font-weight:800;margin-bottom:10px}
+.subt{color:var(--gold);font-weight:700;font-size:1.1rem;margin:-6px 0 14px}
+.callout{border-left:5px solid var(--gold);background:var(--card);border-radius:0 14px 14px 0;padding:16px 20px;margin:18px 0;color:#fff;font-size:1.15rem;font-style:italic;max-width:75ch}
 .doc-list{margin:10px 0 10px 22px;color:var(--mute)}
 .doc-list li{margin-bottom:8px}
 .stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:14px}
 .stack div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .stack b{color:var(--gold);display:block;margin-bottom:4px}
 .stack p{margin:0;font-size:.95rem}
+.feat{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:16px;padding:22px;margin-bottom:16px}
+.feat h3{margin-bottom:8px}
+.feat p,.feat ul{margin-bottom:10px}
+.feat .go{color:var(--gold);font-weight:700;text-decoration:none}
 .how{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2px 18px;margin-bottom:12px}
 .how summary{cursor:pointer;font-weight:700;color:#fff;padding:14px 0;min-height:44px}
 .how[open] summary{color:var(--gold)}
-.how ol{margin:0 0 14px 20px;color:var(--mute)}
+.how ol,.how ul{margin:0 0 14px 20px;color:var(--mute)}
 .how li{margin-bottom:8px}
+.how p{margin-bottom:12px}
 .watchbar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(135deg,#6e1220,#2a0b12);border:2px solid var(--gold);border-radius:20px;padding:20px 24px;text-decoration:none;color:#fff;transition:transform .2s}
 .watchbar:hover{transform:translateY(-3px)}
 .watchbar .play{width:58px;height:58px;border-radius:50%;background:var(--gold);color:#2a0b12;display:grid;place-items:center;font-size:1.4rem;flex-shrink:0}
