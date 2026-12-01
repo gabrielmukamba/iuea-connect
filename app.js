@@ -19,7 +19,7 @@ document.body.insertAdjacentHTML("beforeend",`<footer class="site-footer"><div c
 <div class="foot-cta"><img src="images/iuea-logo.png" alt="IUEA logo" onerror="this.style.display='none'"><p>Kampala · Science, Business, Engineering &amp; Law.</p>
 <a class="btn alt" href="${SIGNUP}" target="_blank" rel="noopener">Join IUEA</a><a class="btn ghost" href="mailto:info@iuea.ac.ug">Request Info</a><a class="btn ghost" href="https://gabrielmukamba.github.io/iuea-equal/" target="_blank" rel="noopener">IUEA EQUAL</a></div>
 <div class="foot-grid"><div><h4>Quick links</h4><ul>
-<li><a href="documentary.html">Documentary</a></li><li><a href="community.html">Community</a></li><li><a href="members.html">Members</a></li><li><a href="discover.html">Discover</a></li><li><a href="about.html#faculties">Faculties</a></li><li><a href="resources.html">Resources</a></li><li><a href="apply.html">Apply</a></li><li><a href="contact.html">Contact</a></li><li><a href="privacy.html">Privacy</a></li>
+<li><a href="documentary.html">Documentary</a></li><li><a href="install.html">Install app</a></li><li><a href="community.html">Community</a></li><li><a href="members.html">Members</a></li><li><a href="discover.html">Discover</a></li><li><a href="about.html#faculties">Faculties</a></li><li><a href="resources.html">Resources</a></li><li><a href="apply.html">Apply</a></li><li><a href="contact.html">Contact</a></li><li><a href="privacy.html">Privacy</a></li>
 <li><a href="https://gabrielmukamba.github.io/iuea-equal/" target="_blank" rel="noopener">IUEA EQUAL</a></li>
 <li><a href="https://iuea.ac.ug" target="_blank" rel="noopener">IUEA website</a></li><li><a href="https://vote.iuea.ac.ug/vote" target="_blank" rel="noopener">IUEA Ballot</a></li></ul></div>
 <div><h4>Contact</h4><address>Plot No. 11/13, Kansanga Ggaba Rd, P.O. Box 23332, Kampala, Uganda
@@ -37,3 +37,35 @@ function wire(kind,formId,listId,fn){const f=document.getElementById(formId);if(
 f.addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));d.time=new Date().toISOString();await save(kind,d);f.reset();render(kind,listId,fn)})}
 wire("posts","postForm","postList",postCard);
 wire("groups","groupForm","groupList",g=>`<div class="card"><span class="tag">${esc(g.faculty)}</span><h3>${esc(g.title)}</h3><p>${esc(g.body)}</p><a href="mailto:${esc(g.contact)}">Contact organiser</a></div>`);
+
+// ---- Installable app (PWA) ----
+(function(){
+  const head=document.head;
+  const add=(tag,attrs)=>{const el=document.createElement(tag);for(const k in attrs)el.setAttribute(k,attrs[k]);head.appendChild(el)};
+  if(!document.querySelector('link[rel="manifest"]'))add("link",{rel:"manifest",href:"manifest.json"});
+  if(!document.querySelector('link[rel="apple-touch-icon"]'))add("link",{rel:"apple-touch-icon",href:"icons/apple-touch-icon.png"});
+  add("meta",{name:"apple-mobile-web-app-capable",content:"yes"});
+  add("meta",{name:"mobile-web-app-capable",content:"yes"});
+  add("meta",{name:"apple-mobile-web-app-title",content:"IUEA Connect"});
+  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
+    window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
+  }
+  const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  let deferred=null,pill=null;
+  window.iueaInstall={isStandalone:standalone,isIOS:ios,canPrompt:()=>!!deferred,
+    prompt:async()=>{if(!deferred)return false;deferred.prompt();const c=await deferred.userChoice;deferred=null;if(pill){pill.remove();pill=null}return c.outcome==="accepted"}};
+  function showPill(){
+    if(pill||standalone()||here!=="index.html"||localStorage.getItem("installDismissed"))return;
+    pill=document.createElement("div");pill.className="install-pill";
+    pill.innerHTML='<button type="button" class="ip-go">\u{1F4F2} Install IUEA Connect</button><button type="button" class="ip-x" aria-label="Dismiss">\u00D7</button>';
+    document.body.appendChild(pill);
+    pill.querySelector(".ip-go").onclick=()=>window.iueaInstall.prompt();
+    pill.querySelector(".ip-x").onclick=()=>{localStorage.setItem("installDismissed","1");pill.remove();pill=null};
+  }
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;document.dispatchEvent(new Event("iuea-installable"));showPill()});
+  window.addEventListener("appinstalled",()=>{deferred=null;if(pill){pill.remove();pill=null}document.dispatchEvent(new Event("iuea-installed"))});
+  const st=document.createElement("style");
+  st.textContent=".install-pill{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;background:var(--gold);border-radius:30px;box-shadow:0 8px 24px #000a;overflow:hidden}.install-pill button{border:0;background:none;color:#2a0b12;font:inherit;font-weight:800;cursor:pointer;padding:12px 16px;min-height:46px}.install-pill .ip-x{padding:12px 14px 12px 4px;font-size:1.2rem}";
+  head.appendChild(st);
+})();

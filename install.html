@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Install IUEA Connect: Get the App on Your Phone or Computer | IUEA Connect</title>
+<meta name="description" content="Install IUEA Connect on your phone or computer. Get its own icon and window on Android, iPhone, Windows and Mac, with the same accounts, chat and tools.">
+<link rel="canonical" href="https://gabrielmukamba.github.io/iuea-connect/install.html"><link rel="icon" href="images/iuea-logo.png"><meta name="theme-color" content="#6e1220">
+<meta property="og:type" content="website"><meta property="og:site_name" content="IUEA Connect"><meta property="og:title" content="Install IUEA Connect on your phone or computer">
+<meta property="og:description" content="Add IUEA Connect to your home screen or desktop. One platform, two ways to use it."><meta property="og:url" content="https://gabrielmukamba.github.io/iuea-connect/install.html">
+<meta property="og:image" content="https://gabrielmukamba.github.io/iuea-connect/images/iuea-logo.png"><meta property="og:image:alt" content="IUEA logo"><meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="extra.css"><link rel="stylesheet" href="home.css"></head><body>
+<section class="page-hero"><div class="wrap"><h1>Install IUEA Connect</h1>
+<p class="lead">Use IUEA Connect like an app: its own icon, its own window, one tap away.</p>
+<button class="btn alt" id="installNow" type="button" hidden style="margin-top:14px">📲 Install now</button>
+<p class="status" id="installMsg" style="margin-top:12px"></p></div></section>
+
+<section><div class="wrap"><h2>One platform, two ways to use it</h2>
+<div class="grid">
+<div class="card top"><h3>In your browser</h3><p>Keep using the website at its usual address, in Chrome, Edge, Safari or any modern browser. Nothing changes.</p></div>
+<div class="card top"><h3>As an installed app</h3><p>Add IUEA Connect to your phone's home screen or your computer. It opens in its own window with the IUEA Connect icon.</p></div>
+<div class="card top"><h3>Same account, same community</h3><p>The installed app and the website use the same accounts, profiles, chat, feed and tools.</p></div></div></div></section>
+
+<section><div class="wrap"><h2>How to install</h2>
+<div class="grid">
+<div class="card top"><h3>🤖 Android (Chrome)</h3><ol class="steps"><li>Open IUEA Connect in Chrome.</li><li>Tap the ⋮ menu at the top right.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Confirm. The icon appears on your home screen.</li></ol></div>
+<div class="card top"><h3>🍎 iPhone and iPad (Safari)</h3><ol class="steps"><li>Open IUEA Connect in Safari.</li><li>Tap the Share button (a square with an arrow).</li><li>Scroll and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol></div>
+<div class="card top"><h3>🪟 Windows (Chrome or Edge)</h3><ol class="steps"><li>Open IUEA Connect in Chrome or Edge.</li><li>Click the install icon at the right end of the address bar. Or open the browser menu and choose <b>Install IUEA Connect</b> (Chrome) or <b>Apps → Install this site as an app</b> (Edge).</li><li>Confirm. You can pin it to the taskbar.</li></ol></div>
+<div class="card top"><h3>💻 Mac</h3><ol class="steps"><li>In Safari, open the <b>File</b> menu and choose <b>Add to Dock</b>.</li><li>In Chrome or Edge, use the install icon in the address bar.</li></ol></div></div>
+<p style="margin-top:14px">Menu names can differ slightly between browser versions. If you cannot find the option, update your browser and try again.</p></div></section>
+
+<section><div class="wrap"><h2>Good to know</h2>
+<ul class="doc-list" style="margin-left:22px;color:var(--mute)">
+<li>The app still needs the internet for your account, the chat, the feed, study groups, world news, search and the AI assistant.</li>
+<li>Pages you opened recently stay available when you are offline.</li>
+<li>The app updates itself when the website is updated. You do not need to download anything again.</li>
+<li>Installing from the website does not add IUEA Connect to the Google Play Store or the Apple App Store.</li>
+<li>To remove it, press and hold the icon on a phone and choose remove or uninstall, or on a computer open the app and use its ⋮ menu to uninstall.</li></ul>
+<a class="btn" href="community.html#join" style="margin-top:14px">Join the community</a></div></section>
+
+<script src="app.js"></script>
+<script>
+const I=window.iueaInstall,btn=document.getElementById("installNow"),msg=document.getElementById("installMsg");
+function refresh(){
+  if(I.isStandalone()){btn.hidden=true;msg.textContent="IUEA Connect is already installed on this device. You are using the app.";return}
+  btn.hidden=!I.canPrompt();
+  msg.textContent=I.canPrompt()?"Your browser can install IUEA Connect now.":(I.isIOS?"On iPhone and iPad, use the Safari steps below.":"If you do not see an Install button here, use the steps for your device below.");
+}
+btn.onclick=async()=>{const ok=await I.prompt();msg.textContent=ok?"Installing... look for the IUEA Connect icon.":"No problem. You can install it any time."};
+document.addEventListener("iuea-installable",refresh);
+document.addEventListener("iuea-installed",()=>{btn.hidden=true;msg.textContent="Installed! Look for the IUEA Connect icon."});
+refresh();
+</script>
+</body></html>
