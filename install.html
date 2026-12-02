@@ -39,10 +39,14 @@
 const I=window.iueaInstall,btn=document.getElementById("installNow"),msg=document.getElementById("installMsg");
 function refresh(){
   if(I.isStandalone()){btn.hidden=true;msg.textContent="IUEA Connect is already installed on this device. You are using the app.";return}
-  btn.hidden=!I.canPrompt();
-  msg.textContent=I.canPrompt()?"Your browser can install IUEA Connect now.":(I.isIOS?"On iPhone and iPad, use the Safari steps below.":"If you do not see an Install button here, use the steps for your device below.");
+  if(I.canPrompt()){btn.hidden=false;btn.textContent="📲 Install now";msg.textContent="Your browser can install IUEA Connect now."}
+  else if(I.isIOS){btn.hidden=false;btn.textContent="📲 Show me how on iPhone";msg.textContent="On iPhone and iPad, installing takes three taps. Tap the button to see them."}
+  else{btn.hidden=true;msg.textContent="If you do not see an Install button here, use the steps for your device below."}
 }
-btn.onclick=async()=>{const ok=await I.prompt();msg.textContent=ok?"Installing... look for the IUEA Connect icon.":"No problem. You can install it any time."};
+btn.onclick=async()=>{
+  if(I.canPrompt()){const ok=await I.prompt();msg.textContent=ok?"Installing... look for the IUEA Connect icon.":"No problem. You can install it any time."}
+  else if(I.isIOS){I.showIOS()}
+};
 document.addEventListener("iuea-installable",refresh);
 document.addEventListener("iuea-installed",()=>{btn.hidden=true;msg.textContent="Installed! Look for the IUEA Connect icon."});
 refresh();

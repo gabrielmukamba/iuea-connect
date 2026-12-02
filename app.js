@@ -50,22 +50,84 @@ wire("groups","groupForm","groupList",g=>`<div class="card"><span class="tag">${
   if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
     window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
   }
+
+  const ua=navigator.userAgent;
   const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|TikTok|Snapchat|Twitter|MicroMessenger/i.test(ua);
+  const safari=/safari/i.test(ua)&&!/crios|fxios|edgios|opios|gsa\//i.test(ua)&&!inApp;
+  const keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+  const sess=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch{return null}};
   let deferred=null,pill=null;
-  window.iueaInstall={isStandalone:standalone,isIOS:ios,canPrompt:()=>!!deferred,
-    prompt:async()=>{if(!deferred)return false;deferred.prompt();const c=await deferred.userChoice;deferred=null;if(pill){pill.remove();pill=null}return c.outcome==="accepted"}};
-  function showPill(){
-    if(pill||standalone()||here!=="index.html"||localStorage.getItem("installDismissed"))return;
-    pill=document.createElement("div");pill.className="install-pill";
-    pill.innerHTML='<button type="button" class="ip-go">\u{1F4F2} Install IUEA Connect</button><button type="button" class="ip-x" aria-label="Dismiss">\u00D7</button>';
-    document.body.appendChild(pill);
-    pill.querySelector(".ip-go").onclick=()=>window.iueaInstall.prompt();
-    pill.querySelector(".ip-x").onclick=()=>{localStorage.setItem("installDismissed","1");pill.remove();pill=null};
+
+  // iPhone and iPad: Apple has no install button, so we show three simple steps
+  function closeSheet(){const s=document.querySelector(".ios-sheet");if(s)s.remove()}
+  function openSheet(){
+    if(document.querySelector(".ios-sheet"))return;
+    const shareSvg='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 11v9h14v-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const plusSvg='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    const s=document.createElement("div");
+    s.className="ios-sheet";
+    s.innerHTML='<div class="ios-card" role="dialog" aria-modal="true" aria-label="Install IUEA Connect"><button type="button" class="ios-x" aria-label="Close">\u00D7</button>'
+      +'<h3>Install IUEA Connect</h3><p class="ios-sub">Add it to your home screen in three taps.</p>'
+      +(safari?'':'<div class="ios-warn"><b>Open this page in Safari first.</b> Installing works best there. Copy the link, open Safari and paste it.<br><button type="button" class="ios-copy">Copy link</button></div>')
+      +'<ol class="ios-steps">'
+      +'<li><span class="n">1</span><div><b>Tap the Share button</b> '+shareSvg+'<br><small>It is at the bottom of Safari, or inside the \u22EF menu. On iPad it is at the top right.</small></div></li>'
+      +'<li><span class="n">2</span><div><b>Tap \u201CAdd to Home Screen\u201D</b> '+plusSvg+'<br><small>Scroll the menu if you cannot see it.</small></div></li>'
+      +'<li><span class="n">3</span><div><b>Tap \u201CAdd\u201D</b><br><small>The IUEA Connect icon appears on your home screen. Open it from there.</small></div></li></ol>'
+      +'<button type="button" class="ios-ok">Got it</button><button type="button" class="ios-done">I already installed it</button></div>';
+    document.body.appendChild(s);
+    s.addEventListener("click",e=>{
+      if(e.target===s||e.target.closest(".ios-x")||e.target.closest(".ios-ok"))return closeSheet();
+      if(e.target.closest(".ios-done")){keep("iueaInstallDone","1");closeSheet();hidePill();return}
+      if(e.target.closest(".ios-copy")){
+        const btn=e.target.closest(".ios-copy");
+        if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(location.href).then(()=>{btn.textContent="Link copied \u2713"}).catch(()=>prompt("Copy this link and open it in Safari:",location.href));
+        else prompt("Copy this link and open it in Safari:",location.href);
+      }
+    });
   }
+
+  async function doPrompt(){
+    if(deferred){deferred.prompt();const c=await deferred.userChoice;deferred=null;if(c.outcome==="accepted")hidePill();return c.outcome==="accepted"}
+    if(ios){openSheet()}
+    return false;
+  }
+  window.iueaInstall={isStandalone:standalone,isIOS:ios,canPrompt:()=>!!deferred,showIOS:openSheet,prompt:doPrompt};
+
+  // The floating Install button (shown on every page until the app is installed)
+  function hidePill(){if(pill){pill.remove();pill=null}document.body.style.paddingBottom=""}
+  function showPill(){
+    if(pill||standalone()||sess("iueaInstallHide")==="1")return;
+    if(!deferred&&!(ios&&keep("iueaInstallDone")!=="1"))return;
+    pill=document.createElement("div");pill.className="install-pill";
+    pill.innerHTML='<button type="button" class="ip-go">\u{1F4F2} Install IUEA Connect</button><button type="button" class="ip-x" aria-label="Hide for now">\u00D7</button>';
+    document.body.appendChild(pill);
+    document.body.style.paddingBottom="84px";
+    pill.querySelector(".ip-go").onclick=()=>doPrompt();
+    pill.querySelector(".ip-x").onclick=()=>{sess("iueaInstallHide","1");hidePill()};
+  }
+  // Hide the button while someone is typing, so it never covers the keyboard or the chat box
+  document.addEventListener("focusin",e=>{if(pill&&e.target.matches&&e.target.matches("input,textarea,select"))pill.style.display="none"});
+  document.addEventListener("focusout",()=>{if(pill)pill.style.display=""});
+
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;document.dispatchEvent(new Event("iuea-installable"));showPill()});
-  window.addEventListener("appinstalled",()=>{deferred=null;if(pill){pill.remove();pill=null}document.dispatchEvent(new Event("iuea-installed"))});
+  window.addEventListener("appinstalled",()=>{deferred=null;hidePill();document.dispatchEvent(new Event("iuea-installed"))});
+  if(ios)showPill();
+
   const st=document.createElement("style");
-  st.textContent=".install-pill{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;background:var(--gold);border-radius:30px;box-shadow:0 8px 24px #000a;overflow:hidden}.install-pill button{border:0;background:none;color:#2a0b12;font:inherit;font-weight:800;cursor:pointer;padding:12px 16px;min-height:46px}.install-pill .ip-x{padding:12px 14px 12px 4px;font-size:1.2rem}";
+  st.textContent=".install-pill{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;background:var(--gold,#f5d04c);border-radius:30px;box-shadow:0 8px 24px #000a;overflow:hidden}"
+  +".install-pill button{border:0;background:none;color:#2a0b12;font:inherit;font-weight:800;cursor:pointer;padding:12px 16px;min-height:46px}.install-pill .ip-x{padding:12px 14px 12px 4px;font-size:1.2rem}"
+  +".ios-sheet{position:fixed;inset:0;z-index:100;background:#000b;display:flex;align-items:flex-end;justify-content:center}"
+  +".ios-card{position:relative;background:var(--card,#1a1214);color:var(--ink,#f4efe9);border:2px solid var(--gold,#f5d04c);border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));width:100%;max-width:520px;max-height:92vh;overflow:auto}"
+  +".ios-card h3{color:#fff;margin:0 0 4px;font-size:1.35rem}.ios-sub{margin:0 0 14px;color:var(--mute,#c9bfb6)}"
+  +".ios-x{position:absolute;top:8px;right:12px;border:0;background:none;color:#fff;font-size:1.8rem;cursor:pointer;min-width:44px;min-height:44px}"
+  +".ios-steps{list-style:none;margin:0 0 16px;padding:0}.ios-steps li{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line,#3a2428)}"
+  +".ios-steps .n{flex:0 0 36px;height:36px;border-radius:50%;background:var(--gold,#f5d04c);color:#2a0b12;font-weight:800;display:grid;place-items:center}"
+  +".ios-steps svg{vertical-align:middle;color:var(--gold,#f5d04c);margin-left:4px}.ios-steps small{color:var(--mute,#c9bfb6);font-size:.9rem}"
+  +".ios-warn{background:#3a2428;border-radius:12px;padding:12px;margin-bottom:12px;font-size:.95rem}"
+  +".ios-copy{margin-top:8px;border:2px solid var(--gold,#f5d04c);background:none;color:var(--gold,#f5d04c);border-radius:20px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}"
+  +".ios-ok{display:block;width:100%;border:0;border-radius:30px;background:var(--gold,#f5d04c);color:#2a0b12;font:inherit;font-weight:800;padding:14px;min-height:50px;cursor:pointer}"
+  +".ios-done{display:block;width:100%;border:0;background:none;color:var(--mute,#c9bfb6);font:inherit;padding:14px;margin-top:6px;cursor:pointer;text-decoration:underline}";
   head.appendChild(st);
 })();
