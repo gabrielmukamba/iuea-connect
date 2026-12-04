@@ -1,96 +1,150 @@
-(() => {
+(function(){
 const AI_URL="https://iuea-ai.gabrielmukamba7.workers.dev";
 const CSE_ID="b64b3285db0cd45c3";
-const FEEDS=[["World","https://feeds.bbci.co.uk/news/world/rss.xml"],["Africa","https://feeds.bbci.co.uk/news/world/africa/rss.xml"],["Technology","https://feeds.bbci.co.uk/news/technology/rss.xml"],["Science","https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"],["Business","https://feeds.bbci.co.uk/news/business/rss.xml"],["Education","https://feeds.bbci.co.uk/news/education/rss.xml"]];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const plain=h=>new DOMParser().parseFromString(h||"","text/html").body.textContent.trim();
-const when=d=>{const s=/^\d{4}-\d\d-\d\d \d/.test(d||"")?d.replace(" ","T")+"Z":d;const t=new Date(s);if(isNaN(t))return"";const m=(Date.now()-t)/60000;
-  return m<60?Math.max(1,Math.floor(m))+" min ago":m<1440?Math.floor(m/60)+" h ago":t.toLocaleDateString()};
-const okUrl=u=>/^https?:\/\//i.test(u||"");
+const md=s=>esc(s).replace(/```([\s\S]*?)```/g,(m,c)=>"<pre>"+c.replace(/^\w*\n/,"")+"</pre>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/^[-*] (.+)$/gm,"• $1").replace(/\n/g,"<br>");
 
-// Tabs
+// ---- tabs: Search first, Ask AI second, World news last ----
+const TABS=["search","ask","news"];
 let cseLoaded=false;
-function show(p){
-  ["news","search","ask"].forEach(k=>$("p-"+k).hidden=k!==p);
-  document.querySelectorAll("[data-p]").forEach(b=>b.className="btn "+(b.dataset.p===p?"alt":"ghost"));
-  if(location.hash!=="#"+p)history.replaceState(null,"","#"+p);
-  if(p==="search"&&!cseLoaded)loadSearch();
+function show(t){
+  TABS.forEach(x=>{$("p-"+x).hidden=x!==t;document.querySelector('[data-tab="'+x+'"]').classList.toggle("on",x===t)});
+  try{history.replaceState(null,"","#"+t)}catch{}
+  if(t==="search")loadCSE();
+  if(t==="news")loadNews(curCat);
 }
-document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>show(b.dataset.p));
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function loadCSE(){if(cseLoaded)return;cseLoaded=true;const s=document.createElement("script");s.async=true;s.src="https://cse.google.com/cse.js?cx="+CSE_ID;document.head.appendChild(s)}
+document.querySelectorAll(".gchips button").forEach(b=>b.onclick=()=>{
+  try{const el=google.search.cse.element.getElement("gsearch_0");if(el){el.execute(b.dataset.q);return}}catch{}
+  const i=document.querySelector("input.gsc-input");if(i){i.value=b.dataset.q;i.focus()}});
 
-// News
-const cache={};
-async function getFeed(url){
-  if(cache[url])return cache[url];
-  let items=null;
-  try{const r=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url));const j=await r.json();
-    if(j.status==="ok")items=j.items.map(i=>({title:i.title,link:i.link,date:i.pubDate,desc:i.description}))}catch{}
-  if(!items||!items.length){try{const r=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(url));
-    const x=new DOMParser().parseFromString(await r.text(),"text/xml");
-    items=[...x.querySelectorAll("item")].map(i=>({title:i.querySelector("title")?.textContent,link:i.querySelector("link")?.textContent,date:i.querySelector("pubDate")?.textContent,desc:i.querySelector("description")?.textContent}))}catch{}}
-  if(items&&items.length)cache[url]=items;
-  return items;
-}
-let cat=0;
-async function drawNews(){
-  const list=$("newsList"),msg=$("newsMsg");
-  $("cats").innerHTML=FEEDS.map((f,i)=>`<button type="button" class="${i===cat?"on":""}" data-c="${i}">${f[0]}</button>`).join("");
-  list.innerHTML="<p>Loading headlines...</p>";msg.hidden=true;
-  const items=await getFeed(FEEDS[cat][1]);
-  if(!items){list.innerHTML="";msg.textContent="Could not load the news right now. Please try again later, or visit bbc.com/news.";msg.hidden=false;return}
-  list.innerHTML=items.slice(0,12).map(n=>{const d=plain(n.desc);
-    return `<div class="card top"><span class="tag">${esc(FEEDS[cat][0])}</span><h3>${okUrl(n.link)?`<a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">${esc(plain(n.title))}</a>`:esc(plain(n.title))}</h3>${d?`<p>${esc(d.slice(0,200))}${d.length>200?"...":""}</p>`:""}<small>${esc(when(n.date))}</small></div>`}).join("");
-}
-$("cats").addEventListener("click",e=>{const b=e.target.closest("button");if(b){cat=+b.dataset.c;drawNews()}});
-
-// Search (Google Programmable Search Engine)
-function loadSearch(){
-  cseLoaded=true;
-  if(CSE_ID.startsWith("PASTE")){$("searchMsg").textContent="Search is being set up. Please check back soon.";$("searchMsg").hidden=false;document.querySelector(".cse-wrap").hidden=true;return}
-  const s=document.createElement("script");s.async=true;s.src="https://cse.google.com/cse.js?cx="+encodeURIComponent(CSE_ID);document.head.appendChild(s);
-}
-
-// Ask AI
-const SYS="You are the IUEA Connect assistant, a friendly and accurate AI for students of the International University of East Africa (IUEA) in Kampala, Uganda. Help with studies, careers, technology, languages, general knowledge and world events. Keep answers clear and fairly short, in simple words. You have no live internet access. For recent events use only the headlines supplied below, and if you are not sure something is current, say so and suggest the World news tab or an official source. Do not present medical, legal or financial advice as certain. Never ask users for personal information.";
-let hist=[],busy=false,lastAsk=0;
-const fmt=t=>esc(t).replace(/^#{1,6}\s+(.+)$/gm,"<b>$1</b>").replace(/^\s*[*-]\s+/gm,"\u2022 ").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
-function bubble(cls,html){const d=document.createElement("div");d.className="amsg "+cls;d.innerHTML=html;$("aiBox").appendChild(d);$("aiBox").scrollTop=$("aiBox").scrollHeight;return d}
-const quick=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
-async function context(){
-  const [a,b]=await Promise.all([quick(getFeed(FEEDS[0][1]),3000),quick(getFeed(FEEDS[1][1]),3000)]);
-  const lines=[...(a||[]).slice(0,6),...(b||[]).slice(0,4)].map(n=>"- "+plain(n.title)).join("\n");
-  return `\n\nToday's date: ${new Date().toDateString()}.\nLatest headlines (BBC News):\n${lines||"(not available)"}`;
-}
-async function gemini(sys,contents){
-  const r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:sys,contents})});
-  if(!r.ok)throw {status:r.status};
-  const j=await r.json();
-  const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("").trim();
-  if(!t)throw {status:0};
-  return t;
-}
-async function ask(q){
-  q=q.trim().slice(0,500);if(!q||busy)return;
-  if(AI_URL.startsWith("PASTE")){bubble("bot","The AI assistant is being set up. Please check back soon.");return}
-  if(Date.now()-lastAsk<4000){bubble("bot","Please wait a few seconds between questions.");return}
-  lastAsk=Date.now();busy=true;
-  bubble("user",esc(q));const wait=bubble("bot","Thinking...");
-  hist.push({role:"user",parts:[{text:q}]});hist=hist.slice(-8);
+// ---- world news (BBC) ----
+const FEEDS={World:"world",Africa:"world/africa",Technology:"technology",Science:"science_and_environment",Business:"business",Education:"education"};
+let curCat="World",headlines=[];
+const strip=h=>{const d=document.createElement("div");d.innerHTML=h||"";return d.textContent.trim()};
+async function fetchFeed(cat){
+  const u="https://feeds.bbci.co.uk/news/"+FEEDS[cat]+"/rss.xml";
   try{
-    const ans=await gemini(SYS+await context(),hist);
-    hist.push({role:"model",parts:[{text:ans}]});wait.innerHTML=fmt(ans);
-  }catch(e){
-    hist.pop();
-    wait.textContent=(e.status===429||e.status>=500)?"The assistant is busy right now. Please try again in a minute.":e.status===403||e.status===400?"The assistant is not available right now. Please try again later.":"Sorry, something went wrong (code "+(e.status??"network")+"). Please try again.";
-  }
-  busy=false;$("aiBox").scrollTop=$("aiBox").scrollHeight;
+    const r=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(u));const j=await r.json();
+    if(j.status==="ok"&&j.items&&j.items.length)return j.items.map(i=>({title:i.title,link:i.link,date:i.pubDate,desc:strip(i.description)}));
+  }catch{}
+  const r=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(u));
+  const x=new DOMParser().parseFromString(await r.text(),"text/xml");
+  const t=(n,k)=>{const e=n.querySelector(k);return e?e.textContent:""};
+  return [...x.querySelectorAll("item")].map(i=>({title:t(i,"title"),link:t(i,"link"),date:t(i,"pubDate"),desc:strip(t(i,"description"))}));
 }
-$("aiForm").addEventListener("submit",e=>{e.preventDefault();const t=$("aiText").value;$("aiText").value="";ask(t)});
-$("aiChips").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent)});
+$("newsCats").innerHTML=Object.keys(FEEDS).map(c=>'<button type="button" data-c="'+c+'" class="'+(c===curCat?"on":"")+'">'+c+'</button>').join("");
+$("newsCats").onclick=e=>{const b=e.target.closest("button");if(!b)return;curCat=b.dataset.c;[...$("newsCats").children].forEach(x=>x.classList.toggle("on",x===b));loadNews(curCat)};
+async function loadNews(cat){
+  const box=$("newsList");box.innerHTML="<p>Loading news...</p>";
+  try{
+    const items=(await fetchFeed(cat)).slice(0,18);
+    if(cat==="World"&&!headlines.length)headlines=items.slice(0,8).map(i=>i.title);
+    box.innerHTML=items.length?items.map((n,i)=>'<a class="ncard'+(i===0?" lead":"")+'" href="'+esc(n.link)+'" target="_blank" rel="noopener"><small>'+esc(cat)+(n.date?" · "+esc(new Date(n.date).toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"})):"")+'</small><h3>'+esc(n.title)+'</h3><p>'+esc(n.desc.slice(0,i===0?260:150))+'</p></a>').join(""):"<p>No stories right now.</p>";
+  }catch{box.innerHTML="<p>Could not load the news right now. Please try again.</p>"}
+}
+fetchFeed("World").then(i=>{headlines=i.slice(0,8).map(x=>x.title)}).catch(()=>{});
 
-// Start
-drawNews();
-const start=location.hash.slice(1);
-show(["news","search","ask"].includes(start)?start:"news");
+// ---- Ask AI: text, photos, files, voice, image creation ----
+const ta=$("aiText"),msgs=$("aiMsgs"),chips=$("aiChips");
+let history=[],pending=[],mode="chat",busy=false;
+const autosize=()=>{ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,140)+"px"};
+ta.addEventListener("input",autosize);
+ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){e.preventDefault();$("aiForm").requestSubmit()}});
+const scrollEnd=()=>{msgs.scrollTop=msgs.scrollHeight};
+function addMsg(who,html){const d=document.createElement("div");d.className="aimsg "+who;d.innerHTML='<div class="aibub">'+html+'</div>';msgs.appendChild(d);scrollEnd();return d}
+const b64=blob=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(",")[1]);f.readAsDataURL(blob)});
+async function toJpeg(file,max=1280){
+  const bmp=await createImageBitmap(file);const s=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(r,"image/jpeg",.82));
+}
+async function addFiles(list){
+  for(const f of [...list]){
+    if(pending.length>=3){addMsg("bot","You can attach up to 3 files at a time.");break}
+    try{
+      if(f.type.startsWith("image/")){const j=await toJpeg(f);pending.push({kind:"image",name:f.name||"photo.jpg",mime:"image/jpeg",data:await b64(j),url:URL.createObjectURL(j)})}
+      else if(f.type==="application/pdf"){if(f.size>8*1024*1024){addMsg("bot","That PDF is larger than 8 MB.");continue}pending.push({kind:"pdf",name:f.name,mime:"application/pdf",data:await b64(f)})}
+      else if(/\.(txt|md|csv|json)$/i.test(f.name)||f.type.startsWith("text/")){pending.push({kind:"text",name:f.name,text:(await f.text()).slice(0,60000)})}
+      else addMsg("bot","I can read photos, PDFs and text files. For a Word document, save it as a PDF first.");
+    }catch{addMsg("bot","Could not read that file.")}
+  }
+  drawChips();
+}
+function drawChips(){
+  chips.innerHTML=pending.map((p,i)=>'<span class="achip">'+(p.url?'<img src="'+p.url+'" alt="">':"📄")+'<span>'+esc(p.name.slice(0,22))+'</span><button type="button" data-i="'+i+'" aria-label="Remove">&times;</button></span>').join("");
+}
+chips.onclick=e=>{const b=e.target.closest("button");if(b){pending.splice(+b.dataset.i,1);drawChips()}};
+$("aiAttach").onclick=()=>$("aiFile").click();$("aiCam").onclick=()=>$("aiShot").click();
+$("aiFile").onchange=e=>{addFiles(e.target.files);e.target.value=""};$("aiShot").onchange=e=>{addFiles(e.target.files);e.target.value=""};
+function setMode(m){mode=m;$("aiImg").classList.toggle("on",m==="image");ta.placeholder=m==="image"?"Describe the picture you want to create...":"Ask anything..."}
+$("aiImg").onclick=()=>setMode(mode==="image"?"chat":"image");
+$("aiSug").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.img)setMode("image");ta.value=b.textContent;autosize();ta.focus()};
+
+// voice dictation
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)$("aiMic").hidden=true;
+else{let r=null,on=false;
+  $("aiMic").onclick=()=>{
+    if(on){r.stop();return}
+    r=new SR();r.lang=navigator.language||"en-US";r.interimResults=true;r.continuous=false;
+    const base=ta.value;
+    r.onresult=e=>{let t="";for(const x of e.results)t+=x[0].transcript;ta.value=(base?base+" ":"")+t;autosize()};
+    r.onend=()=>{on=false;$("aiMic").classList.remove("rec")};
+    r.onerror=()=>{on=false;$("aiMic").classList.remove("rec");addMsg("bot","I could not hear you. Please allow the microphone and try again.")};
+    try{r.start();on=true;$("aiMic").classList.add("rec")}catch{}
+  };
+}
+
+async function ask(text){
+  const now=new Date().toLocaleDateString([],{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const system="You are the IUEA Connect Assistant, a friendly and accurate helper for students of the International University of East Africa in Kampala, Uganda. Today's date is "+now+". Answer clearly and keep it concise unless asked for detail. If you are not sure, say so."+(headlines.length?" Latest BBC headlines: "+headlines.join("; ")+".":"");
+  const parts=[];
+  pending.forEach(p=>{if(p.kind==="text")parts.push({text:'File "'+p.name+'":\n'+p.text});else parts.push({inlineData:{mimeType:p.mime,data:p.data}})});
+  parts.push({text:text||"Please describe or summarize what I attached."});
+  const contents=[...history.slice(-8).map(h=>({role:h.role,parts:[{text:h.text}]})),{role:"user",parts}];
+  const r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system,contents})});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===429||j.error==="busy")throw new Error("busy");
+  if(!r.ok||!j.text)throw new Error("fail");
+  return j.text;
+}
+async function makeImage(prompt){
+  const r=await fetch(AI_URL.replace(/\/$/,"")+"/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===503)throw new Error("noimg");
+  if(!r.ok||!j.image)throw new Error("fail");
+  return j.image;
+}
+$("aiForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(busy)return;
+  const text=ta.value.trim();
+  if(!text&&!pending.length)return;
+  busy=true;$("aiSug").hidden=true;
+  const shots=pending.filter(p=>p.url).map(p=>'<img class="att" src="'+p.url+'" alt="">').join("");
+  const names=pending.filter(p=>!p.url).map(p=>"📄 "+esc(p.name)).join("<br>");
+  addMsg("me",shots+(names?names+"<br>":"")+md(text));
+  const typing=addMsg("bot",'<span class="typing"><span></span><span></span><span></span></span>');
+  ta.value="";autosize();
+  try{
+    if(mode==="image"){
+      const img=await makeImage(text);
+      typing.querySelector(".aibub").innerHTML='Here is your image:<img class="gen" src="'+img+'" alt="Generated image"><a class="dl" download="iuea-image.jpg" href="'+img+'">⬇ Download</a>';
+    }else{
+      const reply=await ask(text);
+      history.push({role:"user",text:text||"(attachment)"},{role:"model",text:reply});
+      typing.querySelector(".aibub").innerHTML=md(reply);
+    }
+    pending=[];drawChips();
+  }catch(err){
+    typing.querySelector(".aibub").textContent=err.message==="busy"?"The AI is busy right now. Please wait a minute and try again.":err.message==="noimg"?"Image creation is not switched on yet.":"Something went wrong. Please try again.";
+  }
+  busy=false;scrollEnd();
+});
+
+const start=TABS.includes(location.hash.slice(1))?location.hash.slice(1):"search";
+show(start);
 })();

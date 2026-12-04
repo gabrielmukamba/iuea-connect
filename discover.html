@@ -1,25 +1,46 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Discover: World News, Search and AI Assistant for IUEA Students | IUEA Connect</title>
-<meta name="description" content="Read world and Africa news, search trusted websites and ask an AI assistant, all inside IUEA Connect, the student platform for the International University of East Africa.">
+<title>Discover: Search, Ask AI and World News | IUEA Connect</title>
+<meta name="description" content="Search trusted sites, ask an AI assistant with photos, files and voice, and read world news, all inside IUEA Connect.">
 <link rel="canonical" href="https://gabrielmukamba.github.io/iuea-connect/discover.html"><link rel="icon" href="images/iuea-logo.png"><meta name="theme-color" content="#6e1220">
-<meta property="og:type" content="website"><meta property="og:site_name" content="IUEA Connect"><meta property="og:title" content="Discover: World News, Search and AI Assistant | IUEA Connect">
-<meta property="og:description" content="World news, trusted-site search and an AI assistant for IUEA students."><meta property="og:url" content="https://gabrielmukamba.github.io/iuea-connect/discover.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="IUEA Connect"><meta property="og:title" content="Discover: Search, Ask AI and World News | IUEA Connect">
+<meta property="og:description" content="Search, an AI assistant and world news for IUEA students."><meta property="og:url" content="https://gabrielmukamba.github.io/iuea-connect/discover.html">
 <meta property="og:image" content="https://gabrielmukamba.github.io/iuea-connect/images/iuea-logo.png"><meta property="og:image:alt" content="IUEA logo"><meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="discover.css"></head><body>
-<section class="page-hero"><div class="wrap"><h1>Discover</h1><p class="lead">World news, search and an AI assistant, all inside IUEA Connect.</p></div></section>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="extra.css"><link rel="stylesheet" href="discover.css"></head><body>
+<section class="page-hero"><div class="wrap"><h1>Discover</h1><p class="lead">Search the web, ask an AI and read the world news, all inside IUEA Connect.</p></div></section>
+
 <section><div class="wrap">
-<div class="dtabs"><button class="btn alt" type="button" data-p="news">🌍 World news</button><button class="btn ghost" type="button" data-p="search">🔎 Search</button><button class="btn ghost" type="button" data-p="ask">🤖 Ask AI</button></div>
+<div class="dtabs" role="tablist">
+<button type="button" data-tab="search" class="on" role="tab">🔎 Search</button>
+<button type="button" data-tab="ask" role="tab">🤖 Ask AI</button>
+<button type="button" data-tab="news" role="tab">🌍 World news</button></div>
 
-<div id="p-news"><div class="cats" id="cats"></div><div class="grid" id="newsList"></div><p class="status" id="newsMsg" hidden></p>
-<p class="credit">Headlines from BBC News. Tap a story to read it on the BBC website.</p></div>
+<div id="p-search">
+<div class="gsearch">
+<div class="gword" aria-label="IUEA Search"><span style="color:#4285f4">I</span><span style="color:#ea4335">U</span><span style="color:#fbbc05">E</span><span style="color:#4285f4">A</span><small>Search</small></div>
+<p class="gtag">Search trusted websites such as IUEA, Wikipedia and learning resources without leaving the platform.</p>
+<div class="gchips"><button type="button" data-q="IUEA admissions requirements">IUEA admissions</button><button type="button" data-q="civil engineering courses">Civil engineering</button><button type="button" data-q="scholarships for Ugandan students">Scholarships</button><button type="button" data-q="learn web development free">Learn coding</button></div>
+<div class="gresults"><div class="gcse-search"></div></div>
+<p class="gnote">Search by Google Programmable Search. Results come from sites chosen for IUEA Connect.</p></div></div>
 
-<div id="p-search" hidden><p>Search trusted websites without leaving IUEA Connect, including IUEA, Wikipedia, news and learning sites.</p>
-<div class="cse-wrap"><div class="gcse-search" data-linkTarget="_blank"></div></div><p class="status" id="searchMsg" hidden></p></div>
+<div id="p-ask" hidden>
+<div class="aibox">
+<div class="aihead"><span class="aibot">🤖</span><div><b>IUEA Assistant</b><small>Ask questions, send photos or files, speak, or create images</small></div></div>
+<div class="aimsgs" id="aiMsgs"><div class="aimsg bot"><div class="aibub">Hello! I can answer questions, explain a photo or a PDF, and create pictures. Type, tap 🎤 to speak, or tap 📎 to attach something.</div></div></div>
+<div class="aisug" id="aiSug"><button type="button">Explain a topic simply</button><button type="button">Career advice for Civil Engineering</button><button type="button">Help me plan my study week</button><button type="button" data-img="1">Create an image of a modern campus</button></div>
+<div class="aichips" id="aiChips"></div>
+<form class="aiform" id="aiForm"><div class="aipill">
+<button type="button" class="aic" id="aiAttach" aria-label="Attach a photo or file">📎</button>
+<button type="button" class="aic" id="aiCam" aria-label="Take a photo">📷</button>
+<textarea id="aiText" rows="1" maxlength="4000" placeholder="Ask anything..." enterkeyhint="send"></textarea>
+<button type="button" class="aic" id="aiMic" aria-label="Speak your question">🎤</button>
+<button type="button" class="aic" id="aiImg" aria-label="Create an image" title="Create an image">✨</button></div>
+<button type="submit" class="aisend" id="aiSend" aria-label="Send">➤</button></form>
+<input type="file" id="aiFile" hidden accept="image/*,application/pdf,.txt,.md,.csv,.json" multiple><input type="file" id="aiShot" hidden accept="image/*" capture="environment">
+<p class="gnote">AI can make mistakes. Check important facts with official sources. Photos and files you send are shared with Google's Gemini to answer you.</p></div></div>
 
-<div id="p-ask" hidden><p>Ask about your studies, careers, technology or world events.</p>
-<div class="ai"><div class="aibox" id="aiBox"><div class="amsg bot">Hi! I'm the IUEA Connect assistant. What would you like to know?</div></div>
-<form class="aiform" id="aiForm"><input id="aiText" placeholder="Ask anything..." maxlength="500" required autocomplete="off"><button class="btn alt" type="submit">Ask</button></form></div>
-<div class="chips" id="aiChips"><button type="button">What can I do after Civil Engineering?</button><button type="button">Explain Python for beginners</button><button type="button">What is happening in Africa today?</button><button type="button">Tips for passing exams</button></div>
-<p class="credit">AI answers can contain mistakes, so check important facts with official sources. Questions are sent to Google's Gemini service. Do not share personal information.</p></div>
+<div id="p-news" hidden>
+<div class="ncats" id="newsCats"></div>
+<div id="newsList" class="nlist"><p>Loading news...</p></div>
+<p class="gnote">Headlines from BBC News. Tap a story to read it on the BBC website.</p></div>
 </div></section>
 <script src="app.js"></script><script src="discover.js"></script></body></html>

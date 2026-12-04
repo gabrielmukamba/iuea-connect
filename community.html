@@ -1,14 +1,14 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>IUEA Student Community Chat and Study Groups | IUEA Connect</title>
-<meta name="description" content="Join the IUEA student community: create your profile, chat live with every faculty, share projects and start study groups at the International University of East Africa.">
+<meta name="description" content="Join the IUEA student community: chat live with every faculty, send voice messages, share projects and start study groups at the International University of East Africa.">
 <link rel="canonical" href="https://gabrielmukamba.github.io/iuea-connect/community.html"><link rel="icon" href="images/iuea-logo.png"><meta name="theme-color" content="#6e1220">
 <meta property="og:type" content="website"><meta property="og:site_name" content="IUEA Connect"><meta property="og:title" content="IUEA Student Community Chat and Study Groups | IUEA Connect">
-<meta property="og:description" content="A live group chat, student profiles, project feed and study groups for every faculty at IUEA."><meta property="og:url" content="https://gabrielmukamba.github.io/iuea-connect/community.html">
+<meta property="og:description" content="A live group chat with voice messages, project feed and study groups for every faculty at IUEA."><meta property="og:url" content="https://gabrielmukamba.github.io/iuea-connect/community.html">
 <meta property="og:image" content="https://gabrielmukamba.github.io/iuea-connect/images/iuea-logo.png"><meta property="og:image:alt" content="IUEA logo"><meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="extra.css"><link rel="stylesheet" href="more.css"></head><body>
-<section class="page-hero"><div class="wrap"><h1>Community</h1><p class="lead">Create your profile, chat with every faculty, share your projects and start study groups.</p>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="extra.css"><link rel="stylesheet" href="more.css"><link rel="stylesheet" href="chat.css"></head><body>
+<section class="page-hero"><div class="wrap"><h1>Community</h1><p class="lead">Chat live with every faculty, share your projects and start study groups.</p>
 <div class="members">👥 <b id="memberCount">–</b> members</div>
-<a class="btn alt" href="#join" style="margin-top:12px">Join the community</a><a class="btn ghost" href="#chat" style="margin-top:12px">Open the chat</a><a class="btn ghost" href="members.html" style="margin-top:12px">See members</a></div></section>
+<a class="btn alt" href="#chat" style="margin-top:12px">Open the chat</a><a class="btn ghost" href="#feed" style="margin-top:12px">Community feed</a><a class="btn ghost" href="members.html" style="margin-top:12px">See members</a></div></section>
 
 <section id="join"><div class="wrap">
 <div class="card" id="joinBox"><h2>Join the community</h2><p>Create a free account with your email, add your photo and faculty, and let everyone at IUEA recognise you. Your email is never shown to other members.</p>
@@ -18,7 +18,28 @@
 <button class="btn" type="submit">Join IUEA Connect</button></form>
 <form class="authform" id="loginForm" hidden><input id="liEmail" type="email" placeholder="Email address" required autocomplete="email"><input id="liPass" type="password" placeholder="Password" required autocomplete="current-password"><button class="btn" type="submit">Log in</button><a href="#" id="forgot">Forgot password?</a></form>
 <p class="status" id="authMsg" hidden></p></div>
+</div></section>
 
+<section id="chat"><div class="wrap"><h2>Community chat</h2>
+<div class="chat" id="chatWin">
+<div class="wa-head"><img src="images/iuea-logo.png" alt=""><div class="wa-title"><b>IUEA Community</b><small id="chatSub">Connecting...</small></div>
+<a class="hbtn" href="#notifCard" aria-label="Notification settings" title="Notifications">🔔</a><button class="hbtn" type="button" id="chatFull" aria-label="Full screen" title="Full screen">⤢</button></div>
+<div class="chat-body"><div id="chatBox"></div><div class="gate" id="chatGate"><p>Join or log in to read and send messages.<br><a class="btn alt" href="#join" style="margin-top:12px">Go to sign up</a></p></div>
+<button class="toBottom" id="toBottom" type="button" hidden aria-label="Jump to latest message">⌄<span id="newCount" hidden></span></button></div>
+<div class="replybar" id="replyBar" hidden><div class="rq"><b id="replyName"></b><span id="replyText"></span></div><button type="button" id="replyX" aria-label="Cancel reply">&times;</button></div>
+<div class="recbar" id="recBar" hidden><span class="recdot"></span><b id="recTime">0:00</b><span class="grow"></span><button type="button" id="recCancel">Cancel</button><button type="button" id="recSend" class="gold">Send ➤</button></div>
+<div class="sheet" id="attachSheet" hidden>
+<button type="button" data-a="doc"><span>📄</span>Document</button><button type="button" data-a="gallery"><span>🖼️</span>Gallery</button><button type="button" data-a="camera"><span>📷</span>Camera</button><button type="button" data-a="location"><span>📍</span>Location</button><button type="button" data-a="sticker"><span>😎</span>Stickers</button></div>
+<div class="panel" id="emojiPanel" hidden></div>
+<form class="wa-input" id="chatForm"><div class="pill"><button class="ic" type="button" id="emojiBtn" aria-label="Emoji and stickers">😊</button>
+<textarea id="chatText" rows="1" maxlength="500" placeholder="Message" enterkeyhint="send" autocomplete="off" autocapitalize="sentences"></textarea>
+<button class="ic" type="button" id="attachBtn" aria-label="Attach">📎</button><button class="ic" type="button" id="camBtn" aria-label="Camera">📷</button></div>
+<button class="roundbtn" type="submit" id="sendBtn" aria-label="Voice message">🎤</button></form></div>
+<input type="file" id="fileDoc" hidden accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip"><input type="file" id="fileMedia" hidden accept="image/*,video/*"><input type="file" id="fileCam" hidden accept="image/*" capture="environment">
+<p class="status" id="chatErr" hidden></p>
+<div class="note"><p><b>Chat rules:</b> be respectful, no hate, bullying or spam, and do not share passwords or other private details. Your name and photo are shown next to your messages, and messages are visible to all members. Tap a message to reply, forward, copy or delete it. Share your location only if you are comfortable with everyone seeing it. The founder can remove content that breaks these rules.</p></div></div></section>
+
+<section id="me"><div class="wrap">
 <div class="card userbar" id="userBar" hidden>
 <div class="who"><span id="myAvatar"></span><div><b id="userName"></b><br><small id="userFaculty"></small></div></div>
 <div class="ubtns"><button class="btn alt" id="editProfileBtn" type="button">Edit profile</button><a class="btn ghost" href="members.html">Members</a><button class="btn ghost" id="signOutBtn" type="button">Sign out</button></div>
@@ -28,9 +49,13 @@
 <textarea id="pfBio" rows="2" maxlength="160" placeholder="A short line about you, such as your course or what you are building (optional)"></textarea>
 <button class="btn" type="submit">Save profile</button></form>
 <p class="status" id="profileMsg" hidden></p></div>
+<div class="card" id="notifCard" hidden style="margin-top:16px"><h3>🔔 Notifications</h3><p id="notifInfo">Get alerts for new chat messages and projects, even when IUEA Connect is closed.</p>
+<label class="chk"><input type="checkbox" id="ntChat" checked> New chat messages</label>
+<label class="chk"><input type="checkbox" id="ntPosts" checked> New projects in the feed</label>
+<button class="btn alt" id="notifBtn" type="button">Turn on notifications</button><p class="status" id="notifMsg" hidden></p></div>
 </div></section>
 
-<section><div class="wrap"><h2>Community feed</h2>
+<section id="feed"><div class="wrap"><h2>Community feed</h2>
 <form class="card" id="postBox"><textarea id="pText" rows="3" placeholder="Share a project, idea or question with the community..." required maxlength="1000"></textarea>
 <div class="row2"><select id="pTag"><option>Project</option><option>Idea</option><option>Question</option><option>Looking for teammates</option><option>Announcement</option></select>
 <select id="pFaculty"><option>Engineering</option><option>Science and Technology</option><option>Business and Management</option><option>Law</option><option>Other</option></select></div>
@@ -46,16 +71,4 @@
 <input id="gContact" maxlength="120" placeholder="How to reach you: WhatsApp, phone or email (shown to members only)">
 <button class="btn" type="submit">Create study group</button><p class="status" id="grpMsg" hidden></p></form>
 <h2 style="margin-top:30px">Active study groups</h2><div class="grid" id="grpList"></div></div></section>
-
-<section id="chat"><div class="wrap"><h2>Community chat</h2><p>One live room for every IUEA student. Log in, say hello and share photos, videos, documents, stickers or your location.</p>
-<div class="chat"><div class="chat-head"><div>IUEA Community</div><span>Live</span></div>
-<div class="chat-body"><div id="chatBox"></div><div class="gate" id="chatGate"><p>Join or log in above to read and send messages.<br><a href="#join">Go to sign up</a></p></div></div>
-<div class="sheet" id="attachSheet" hidden>
-<button type="button" data-a="doc"><span>📄</span>Document</button><button type="button" data-a="gallery"><span>🖼️</span>Gallery</button><button type="button" data-a="camera"><span>📷</span>Camera</button><button type="button" data-a="location"><span>📍</span>Location</button><button type="button" data-a="sticker"><span>😎</span>Stickers</button></div>
-<div class="panel" id="emojiPanel" hidden></div>
-<form class="chat-form" id="chatForm"><button class="ic" type="button" id="emojiBtn" aria-label="Emoji and stickers">😊</button>
-<input id="chatText" placeholder="Type a message" maxlength="500" autocomplete="off"><button class="ic" type="button" id="attachBtn" aria-label="Attach">📎</button><button class="ic" type="button" id="camBtn" aria-label="Camera">📷</button><button class="send" type="submit" aria-label="Send">➤</button></form></div>
-<input type="file" id="fileDoc" hidden accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip"><input type="file" id="fileMedia" hidden accept="image/*,video/*"><input type="file" id="fileCam" hidden accept="image/*" capture="environment">
-<p class="status" id="chatErr" hidden></p>
-<div class="note"><p><b>Chat rules:</b> be respectful, no hate, bullying or spam, and do not share passwords or other private details. Your name and profile photo are shown next to your messages. Messages are visible to all members. Share your location only if you are comfortable with everyone seeing it. The founder can remove content that breaks these rules.</p></div></div></section>
 <script src="app.js"></script><script type="module" src="firebase.js"></script></body></html>
