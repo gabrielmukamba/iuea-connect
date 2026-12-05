@@ -69,3 +69,18 @@ button.gsc-search-button svg{fill:#4285f4!important}
 .ncard p{margin:0;color:var(--mute,#c9bfb6);font-size:.93rem}
 .ncard small{color:#9d9087}
 .ncard.lead{grid-column:1/-1;border-top-width:6px}.ncard.lead h3{font-size:1.5rem}
+
+/* bigger, professional AI composer */
+.aiform{display:block;padding:12px;border-top:1px solid var(--line,#3a2428);background:#120a0c}
+.aicomposer{background:#2b1c1f;border-radius:22px;padding:10px 12px 8px;border:1px solid #ffffff14;transition:border-color .2s}
+.aicomposer:focus-within{border-color:var(--gold,#f5d04c)}
+.aicomposer textarea{width:100%;display:block;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink,#f4efe9);font:inherit;font-size:1.08rem;resize:none;min-height:58px;max-height:180px;padding:6px 2px;line-height:1.45;outline:none;border-radius:0!important;margin:0!important}
+.aitools{display:flex;align-items:center;gap:6px;margin-top:4px}.aitools .grow{flex:1}
+.aiplus{position:relative}.aiplus .aic{font-size:1.8rem;line-height:1;background:#ffffff14;color:#fff;width:42px;height:42px;min-width:42px;padding:0}
+.aimenu{position:absolute;bottom:50px;left:0;min-width:220px;background:#1a1012;border:1px solid var(--line,#3a2428);border-radius:14px;box-shadow:0 10px 24px #000b;padding:6px;z-index:5}
+.aimenu button{display:block;width:100%;text-align:left;border:0;background:none;color:#fff;font:inherit;padding:12px;border-radius:10px;cursor:pointer}
+.aimenu button:hover{background:#ffffff14}
+.aimode{display:inline-flex;align-items:center;gap:8px;background:var(--gold,#f5d04c);color:#2a0b12;border-radius:16px;padding:5px 6px 5px 12px;font-weight:700;font-size:.85rem;margin-bottom:6px}
+.aimode button{border:0;background:#0003;color:#2a0b12;border-radius:50%;width:22px;height:22px;cursor:pointer}
+.aichips{margin-bottom:6px;padding:0}
+.aisend{flex:0 0 46px;width:46px;height:46px}

@@ -2,8 +2,98 @@ const SIGNUP="https://applicants.iuea.ac.ug/";
 const PAGES=[["index.html","Home","🏠"],["documentary.html","Documentary","🎬"],["about.html","About IUEA","🎓"],["community.html","Community","💬"],["members.html","Members","🧑‍🎓"],["discover.html","Discover","🔎"],["resources.html","Resources","🧰"],["apply.html","Apply","📝"],["contact.html","Contact","👤"]];
 const here=location.pathname.split("/").pop()||"index.html";
 
-// shared styles (menu, footer, icons, animations)
-(function(){const l=document.createElement("link");l.rel="stylesheet";l.href="ui.css";document.head.appendChild(l)})();
+// shared styles (menu, footer, icons, animations), built in so pages never flash unstyled
+const UI_CSS=`/* IUEA Connect: menu, footer, icons and animations */
+html{scroll-behavior:smooth}
+body{overflow-x:hidden}
+body.noscroll{overflow:hidden}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#f5d04c,#ff8a65,#f5d04c);z-index:200;will-change:transform}
+
+/* header + menu button */
+.navbar{max-width:1400px}
+.menu-btn{display:inline-flex!important;align-items:center;gap:10px;border:0;border-radius:14px;background:var(--gold,#f5d04c);color:#2a0b12;font:inherit;font-weight:800;padding:10px 16px;cursor:pointer;min-height:46px;transition:transform .2s,box-shadow .2s}
+.menu-btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px #0006}
+.burger{display:grid;gap:4px;width:20px}
+.burger i{display:block;height:2.5px;border-radius:2px;background:#2a0b12;transition:transform .3s,opacity .3s,width .3s}
+.burger i:nth-child(2){width:14px;margin-left:auto}
+.menu-btn:hover .burger i:nth-child(2){width:20px}
+@media(min-width:1300px){.menu-btn{display:none!important}.site-header .links{display:flex!important;position:static!important;flex-direction:row!important;background:none!important;padding:0!important;height:auto!important;transform:none!important}}
+@media(max-width:1299px){.site-header .links{display:none!important}}
+
+/* side drawer (inside a clipping box, so it can never make the page wider) */
+.dr-wrap{position:fixed;inset:0;z-index:150;overflow:hidden;pointer-events:none;visibility:hidden;transition:visibility 0s linear .45s}
+.dr-wrap.open{pointer-events:auto;visibility:visible;transition-delay:0s}
+.scrim{position:absolute;inset:0;background:#000b;opacity:0;transition:opacity .35s}
+.scrim.open{opacity:1}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(86vw,380px);display:flex;flex-direction:column;gap:8px;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));
+ background:linear-gradient(160deg,#3a0f18 0%,#160b0e 55%,#0d0a0b 100%);border-left:2px solid var(--gold,#f5d04c);border-radius:26px 0 0 26px;box-shadow:-20px 0 50px #000a;
+ transform:translateX(105%);transition:transform .45s cubic-bezier(.22,1,.36,1);overflow-y:auto}
+.drawer.open{transform:none}
+.dr-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.dr-head .brand{font-size:1.12rem}
+.dr-close{border:0;background:#ffffff14;color:#fff;font-size:1.7rem;width:44px;height:44px;border-radius:50%;cursor:pointer;transition:transform .3s,background .3s}
+.dr-close:hover{transform:rotate(90deg);background:#ffffff26}
+.dr-links{display:grid;gap:2px}
+.dr-links a{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;font-size:1.02rem;opacity:0;transform:translateX(30px)}
+.drawer.open .dr-links a{opacity:1;transform:none;transition:opacity .4s ease,transform .5s cubic-bezier(.22,1,.36,1),background .2s;transition-delay:calc(var(--i)*45ms + 120ms),calc(var(--i)*45ms + 120ms),0s}
+.dr-links a:hover{background:#ffffff14}
+.dr-links a.active{background:linear-gradient(90deg,#8f1b2d,#6e1220);box-shadow:inset 3px 0 0 var(--gold,#f5d04c)}
+.dr-ic{font-size:1.25rem;width:30px;text-align:center}
+.dr-join,.dr-inst{margin-top:4px;text-align:center}
+.dr-soc{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:12px}
+@media(prefers-reduced-motion:reduce){.drawer,.scrim,.dr-links a{transition:none!important}}
+
+/* footer */
+.site-footer .foot-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.site-footer .foot-top img{width:96px;border-radius:14px}
+.site-footer .foot-top p{flex:1;min-width:200px;margin:0}
+.foot-cols{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 18px;margin:30px 0}
+@media(min-width:760px){.foot-cols{grid-template-columns:repeat(4,1fr)}}
+.foot-cols h4,.foot-contact h4{color:var(--gold,#f5d04c);margin:0 0 10px;font-size:1rem;letter-spacing:.04em;text-transform:uppercase}
+.foot-cols a{display:block;padding:7px 0;color:#e9dfd6;text-decoration:none;position:relative;transition:color .2s,transform .2s}
+.foot-cols a:hover{color:var(--gold,#f5d04c);transform:translateX(5px)}
+.foot-contact{display:grid;gap:22px;margin-bottom:22px}
+@media(min-width:760px){.foot-contact{grid-template-columns:1fr 1fr;align-items:start}}
+.foot-contact address{font-style:normal;display:grid;gap:8px;color:#e9dfd6}
+.foot-contact address a{color:#fff;text-decoration:none}
+.foot-contact iframe{width:100%;height:240px;border:0;border-radius:16px}
+.foot-soc{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+/* social icons */
+.soc-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
+.soc{width:54px;height:54px;border-radius:50%;display:inline-grid;place-items:center;background:#1a1214;border:1px solid var(--line,#3a2428);color:var(--gold,#f5d04c);text-decoration:none;transition:transform .25s,background .25s,color .25s,box-shadow .25s,border-color .25s}
+.soc svg{width:25px;height:25px;fill:currentColor}
+.soc.sm{width:44px;height:44px}.soc.sm svg{width:21px;height:21px}
+.soc:hover,.soc:focus-visible{transform:translateY(-6px) scale(1.08);color:#fff;border-color:transparent;box-shadow:0 12px 24px #0009;outline:none}
+.soc-instagram:hover{background:radial-gradient(circle at 30% 107%,#fdf497 0,#fd5949 45%,#d6249f 60%,#285aeb 90%)}
+.soc-facebook:hover{background:#1877f2}.soc-youtube:hover{background:#f00}.soc-linkedin:hover{background:#0a66c2}
+.soc-github:hover{background:#30363d}.soc-whatsapp:hover{background:#25d366}.soc-upwork:hover{background:#14a800}
+.soc-pinterest:hover{background:#e60023}.soc-tiktok:hover{background:#000;box-shadow:-3px -3px 0 #25f4ee,3px 3px 0 #fe2c55}
+.soc-email:hover,.soc-portfolio:hover{background:var(--gold,#f5d04c);color:#2a0b12}
+
+/* scroll reveal */
+.anim .rv{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s cubic-bezier(.22,1,.36,1);transition-delay:var(--d,0ms)}
+.anim .rv.in{opacity:1;transform:none}
+
+/* buttons */
+.btn{position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s,background .25s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 22px #0006}
+.btn::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,#ffffff40,transparent);transform:skewX(-20deg);transition:left .6s}
+.btn:hover::after{left:130%}
+.card,.feature{transition:transform .3s,box-shadow .3s,border-color .3s}
+.card:hover,.feature:hover{transform:translateY(-5px);box-shadow:0 16px 30px #0007}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.anim .rv{opacity:1;transform:none}}
+
+/* home page: members joined */
+.joined{display:inline-flex;align-items:center;flex-wrap:wrap;gap:14px;margin-top:28px;padding:14px 20px;border:1px solid #ffffff30;border-radius:18px;background:#00000040}
+.joined .live{position:relative;width:12px;height:12px;border-radius:50%;background:#3ddc84;flex-shrink:0}
+.joined .live::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid #3ddc84;animation:ping 1.8s ease-out infinite;opacity:0}
+@keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.joined .num{font-size:2rem;line-height:1;font-weight:800;color:var(--gold,#f5d04c);margin-right:8px}
+.joined .txt{color:#f4efe9}
+.joined a{color:var(--gold,#f5d04c);font-weight:800;text-decoration:none}
+`;
+(function(){const s=document.createElement("style");s.id="ui-css";s.textContent=UI_CSS;document.head.appendChild(s)})();
 
 // ---- social icons ----
 const IC={
@@ -31,16 +121,16 @@ document.body.insertAdjacentHTML("afterbegin",`<div class="progress" id="prog"><
 <ul class="links">${navLinks}<li><a class="join" href="${SIGNUP}" target="_blank" rel="noopener">Join IUEA</a></li></ul>
 <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span class="burger"><i></i><i></i><i></i></span><span>Menu</span></button>
 </nav></header>
-<div class="scrim" id="scrim"></div>
+<div class="dr-wrap" id="drWrap"><div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Main menu">
 <div class="dr-head"><a class="brand" href="index.html"><img src="images/iuea-logo.png" alt="" onerror="this.style.display='none'">IUEA Connect</a><button class="dr-close" id="drClose" type="button" aria-label="Close menu">&times;</button></div>
 <nav class="dr-links">${PAGES.map(([h,t,i],n)=>`<a href="${h}" style="--i:${n}" class="${h===here?"active":""}"><span class="dr-ic">${i}</span>${t}</a>`).join("")}</nav>
 <a class="btn alt dr-join" href="${SIGNUP}" target="_blank" rel="noopener">Join IUEA</a>
 <a class="btn ghost dr-inst" href="install.html">📲 Install the app</a>
-<div class="dr-soc">${socialIcons("sm")}</div></aside>`);
+<div class="dr-soc">${socialIcons("sm")}</div></aside></div>`);
 (function(){
   const d=document.getElementById("drawer"),s=document.getElementById("scrim"),b=document.getElementById("menuBtn");
-  const set=o=>{d.classList.toggle("open",o);s.classList.toggle("open",o);document.body.classList.toggle("noscroll",o);b.setAttribute("aria-expanded",o);d.setAttribute("aria-hidden",!o);if(o)setTimeout(()=>{const a=d.querySelector(".dr-links a");a&&a.focus()},350);else b.focus()};
+  const w=document.getElementById("drWrap");const set=o=>{w.classList.toggle("open",o);d.classList.toggle("open",o);s.classList.toggle("open",o);document.body.classList.toggle("noscroll",o);b.setAttribute("aria-expanded",o);d.setAttribute("aria-hidden",!o);if(o)setTimeout(()=>{const a=d.querySelector(".dr-links a");a&&a.focus()},350);else b.focus()};
   b.onclick=()=>set(true);s.onclick=()=>set(false);document.getElementById("drClose").onclick=()=>set(false);
   d.addEventListener("click",e=>{if(e.target.closest("a"))set(false)});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&d.classList.contains("open"))set(false)});
@@ -78,9 +168,9 @@ document.querySelectorAll(".social-container").forEach(c=>{c.className="social-c
 
 // ---- reading progress bar and scroll animations ----
 (function(){
-  const p=document.getElementById("prog");
-  const upd=()=>{const h=document.documentElement;const m=h.scrollHeight-h.clientHeight;p.style.width=(m>0?h.scrollTop/m*100:0)+"%"};
-  addEventListener("scroll",upd,{passive:true});upd();
+  const p=document.getElementById("prog");let tick=false;
+  const upd=()=>{tick=false;const h=document.documentElement;const m=h.scrollHeight-h.clientHeight;p.style.transform="scaleX("+(m>0?Math.min(1,h.scrollTop/m):0)+")"};
+  addEventListener("scroll",()=>{if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});upd();
   if(matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in window))return;
   document.documentElement.classList.add("anim");
   const sel=".card:not(.post):not(.userbar),.feature,.stack>div,.feat,.how,.mcard,.sec-head,.page-hero .wrap>*,.hero .wrap>*,section>.wrap>h2,.watchbar,.cta,.founder,.steps li";

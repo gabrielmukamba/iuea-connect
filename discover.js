@@ -50,7 +50,7 @@ fetchFeed("World").then(i=>{headlines=i.slice(0,8).map(x=>x.title)}).catch(()=>{
 // ---- Ask AI: text, photos, files, voice, image creation ----
 const ta=$("aiText"),msgs=$("aiMsgs"),chips=$("aiChips");
 let history=[],pending=[],mode="chat",busy=false;
-const autosize=()=>{ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,140)+"px"};
+const autosize=()=>{ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,180)+"px"};
 ta.addEventListener("input",autosize);
 ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){e.preventDefault();$("aiForm").requestSubmit()}});
 const scrollEnd=()=>{msgs.scrollTop=msgs.scrollHeight};
@@ -78,10 +78,12 @@ function drawChips(){
   chips.innerHTML=pending.map((p,i)=>'<span class="achip">'+(p.url?'<img src="'+p.url+'" alt="">':"📄")+'<span>'+esc(p.name.slice(0,22))+'</span><button type="button" data-i="'+i+'" aria-label="Remove">&times;</button></span>').join("");
 }
 chips.onclick=e=>{const b=e.target.closest("button");if(b){pending.splice(+b.dataset.i,1);drawChips()}};
-$("aiAttach").onclick=()=>$("aiFile").click();$("aiCam").onclick=()=>$("aiShot").click();
+$("aiPlus").onclick=e=>{e.stopPropagation();$("aiMenu").hidden=!$("aiMenu").hidden};
+document.addEventListener("click",e=>{if(!e.target.closest(".aiplus"))$("aiMenu").hidden=true});
+$("aiMenu").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("aiMenu").hidden=true;const a=b.dataset.a;if(a==="file")$("aiFile").click();else if(a==="cam")$("aiShot").click();else setMode("image")};
+$("aiModeX").onclick=()=>setMode("chat");
 $("aiFile").onchange=e=>{addFiles(e.target.files);e.target.value=""};$("aiShot").onchange=e=>{addFiles(e.target.files);e.target.value=""};
-function setMode(m){mode=m;$("aiImg").classList.toggle("on",m==="image");ta.placeholder=m==="image"?"Describe the picture you want to create...":"Ask anything..."}
-$("aiImg").onclick=()=>setMode(mode==="image"?"chat":"image");
+function setMode(m){mode=m;$("aiMode").hidden=m!=="image";ta.placeholder=m==="image"?"Describe the picture you want to create...":"Ask anything...";ta.focus()}
 $("aiSug").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.img)setMode("image");ta.value=b.textContent;autosize();ta.focus()};
 
 // voice dictation

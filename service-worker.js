@@ -1,7 +1,7 @@
 // IUEA Connect service worker: offline pages + push notifications.
-// When you publish a big update and want everyone to refresh their saved copy, change the number below (v3 -> v4).
-const CACHE="iuea-connect-v3";
-const PRECACHE=["./","index.html","about.html","community.html","members.html","discover.html","resources.html","apply.html","contact.html","documentary.html","install.html","privacy.html","offline.html","style.css","extra.css","more.css","home.css","documentary.css","discover.css","ui.css","chat.css","app.js","firebase.js","discover.js","manifest.json","images/iuea-logo.png","icons/icon-192.png","icons/icon-512.png"];
+// When you publish a big update and want everyone to refresh their saved copy, change the number below (v4 -> v5).
+const CACHE="iuea-connect-v4";
+const PRECACHE=["./","index.html","about.html","community.html","members.html","discover.html","resources.html","apply.html","contact.html","documentary.html","install.html","privacy.html","offline.html","style.css","extra.css","more.css","home.css","documentary.css","discover.css","chat.css","app.js","firebase.js","discover.js","manifest.json","images/iuea-logo.png","icons/icon-192.png","icons/icon-512.png"];
 
 self.addEventListener("install",e=>{
   e.waitUntil((async()=>{
